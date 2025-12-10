@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>European Car Rental</title>
+
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Custom CSS -->
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f4f9;
+    margin:0; padding:0;
+}
+.navbar-brand {
+    font-size:1.8rem; letter-spacing:1px;
+}
+.card { border-radius:10px; transition: transform 0.3s, box-shadow 0.3s; cursor:pointer; }
+.card:hover { transform: translateY(-5px); box-shadow:0 10px 20px rgba(0,0,0,0.2); }
+#gallery img { width:100%; border-radius:8px; margin-bottom:10px; }
+#rentForm input,#rentForm textarea { border-radius:6px; }
+#adminTable img { width:60px; height:40px; object-fit:cover; border-radius:5px; }
+section { padding:40px 0; }
+button { cursor:pointer; }
+input:focus, select:focus, textarea:focus { outline:none; box-shadow:0 0 5px #00b7ff; }
+@media (max-width:768px){ #gallery img{ max-height:150px; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+    <a class="navbar-brand fw-bold" href="#" onclick="goHome()">EUROPE RENTAL</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="#" onclick="goHome()">Home</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" onclick="openAdmin()">Admin</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="container my-4">
+    <h2 class="fw-bold mb-3">Available European Cars</h2>
+
+    <!-- SEARCH & FILTER -->
+    <div class="row mb-3">
+        <div class="col-md-4"><input id="searchInput" class="form-control" placeholder="Search car model..."></div>
+        <div class="col-md-3">
+            <select id="brandFilter" class="form-select">
+                <option value="">All Brands</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select id="priceFilter" class="form-select">
+                <option value="">Price Filter</option>
+                <option value="100">Below $100</option>
+                <option value="150">Below $150</option>
+                <option value="200">Below $200</option>
+                <option value="300">Below $300</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- CAR LIST -->
+    <div class="row" id="carList"></div>
+</div>
+
+<!-- CAR DETAILS PAGE -->
+<div id="detailsPage" class="container my-4" style="display:none;">
+    <button class="btn btn-secondary mb-3" onclick="goHome()">⬅ Back</button>
+    <div class="row">
+        <div class="col-md-6">
+            <h2 id="detailName"></h2>
+
+            <!-- Carousel Gallery -->
+            <div id="gallery" class="carousel slide" data-bs-ride="carousel">
+              <div class="carousel-inner" id="carouselInner"></div>
+              <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+              </button>
+            </div>
+
+            <!-- Pricing -->
+            <h4 class="mt-3">Rent Prices</h4>
+            <ul>
+                <li>1 Day: $<span id="price1"></span></li>
+                <li>3 Days: $<span id="price3"></span></li>
+                <li>1 Week: $<span id="price7"></span></li>
+                <li>1 Month: $<span id="price30"></span></li>
+            </ul>
+            <button class="btn btn-primary mt-2" onclick="openRentForm()">Rent this Car</button>
+        </div>
+
+        <div class="col-md-6">
+            <h4>Specifications</h4>
+            <ul id="specs"></ul>
+        </div>
+    </div>
+</div>
+
+<!-- RENT FORM PAGE -->
+<div id="rentPage" class="container my-4" style="display:none;">
+    <button class="btn btn-secondary mb-3" onclick="backToDetails()">⬅ Back</button>
+    <h2 class="fw-bold">Rent Application Form</h2>
+
+    <form id="rentForm" class="p-3 bg-white shadow rounded">
+        <div class="mb-3"><label class="form-label">Full Name</label><input id="clientName" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Phone Number</label><input id="clientPhone" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Email</label><input id="clientEmail" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Home Address</label><input id="clientAddress" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Passport / ID Number</label><input id="clientID" class="form-control" required></div>
+        <div class="mb-3"><label class="form-label">Upload personal photo</label><input id="clientPhoto" type="file" class="form-control" accept="image/*" required></div>
+        <div class="mb-3"><label class="form-label">Additional Notes</label><textarea id="clientNotes" class="form-control" rows="4"></textarea></div>
+        <button class="btn btn-success w-100" type="submit">Submit Rental Request</button>
+    </form>
+</div>
+<!-- ADMIN PANEL -->
+<div id="adminPage" class="container my-4" style="display:none;">
+    <button class="btn btn-secondary mb-3" onclick="goHome()">⬅ Back</button>
+    <h2 class="fw-bold">Admin Panel</h2>
+    <h5 class="mt-3">Total Income: $<span id="totalIncome">0</span></h5>
+    <div class="table-responsive mt-3">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Client</th>
+                    <th>Phone</th>
+                    <th>Car</th>
+                    <th>Total Price</th>
+                    <th>Photo</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="adminTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="bg-dark text-white text-center p-3 mt-5">
+    © 2025 European Car Rental Service
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// ===== SPA NAVIGATION =====
+function goHome(){
+    document.getElementById('homePage').style.display='block';
+    document.getElementById('detailsPage').style.display='none';
+    document.getElementById('rentPage').style.display='none';
+    document.getElementById('adminPage').style.display='none';
+}
+
+function openAdmin(){
+    document.getElementById('homePage').style.display='none';
+    document.getElementById('detailsPage').style.display='none';
+    document.getElementById('rentPage').style.display='none';
+    document.getElementById('adminPage').style.display='block';
+    renderAdminTable();
+}
+
+function openRentForm(){
+    document.getElementById('homePage').style.display='none';
+    document.getElementById('detailsPage').style.display='none';
+    document.getElementById('rentPage').style.display='block';
+}
+
+function backToDetails(){
+    document.getElementById('detailsPage').style.display='block';
+    document.getElementById('rentPage').style.display='none';
+}
+
+// ===== SAMPLE CAR DATA =====
+const cars=[
+{id:1,name:"BMW X5",brand:"BMW",price:120,images:[
+"https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg",
+"https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg",
+"https://images.pexels.com/photos/104827/cars-auto-car-automobile-104827.jpeg"
+],specs:["5 Seats","Automatic","Diesel"]},
+{id:2,name:"Audi Q7",brand:"Audi",price:150,images:[
+"https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg",
+"https://images.pexels.com/photos/358069/pexels-photo-358069.jpeg",
+"https://images.pexels.com/photos/358068/pexels-photo-358068.jpeg"
+],specs:["7 Seats","Automatic","Petrol"]},
+{id:3,name:"Mercedes GLE",brand:"Mercedes",price:170,images:[
+"https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg",
+"https://images.pexels.com/photos/358058/pexels-photo-358058.jpeg",
+"https://images.pexels.com/photos/358059/pexels-photo-358059.jpeg"
+],specs:["5 Seats","Automatic","Diesel"]},
+{id:4,name:"Volkswagen Tiguan",brand:"Volkswagen",price:90,images:[
+"https://images.pexels.com/photos/210019/pexels-photo-210019.jpeg",
+"https://images.pexels.com/photos/358061/pexels-photo-358061.jpeg",
+"https://images.pexels.com/photos/358062/pexels-photo-358062.jpeg"
+],specs:["5 Seats","Automatic","Petrol"]},
+{id:5,name:"Porsche Cayenne",brand:"Porsche",price:200,images:[
+"https://images.pexels.com/photos/358064/pexels-photo-358064.jpeg",
+"https://images.pexels.com/photos/358065/pexels-photo-358065.jpeg",
+"https://images.pexels.com/photos/358066/pexels-photo-358066.jpeg"
+],specs:["5 Seats","Automatic","Petrol"]},
+];
+
+// ===== RENDER HOME CAR LIST =====
+function renderCars(){
+    const container=document.getElementById('carList');
+    container.innerHTML='';
+    const searchVal=document.getElementById('searchInput').value.toLowerCase();
+    const brandVal=document.getElementById('brandFilter').value;
+    const priceVal=document.getElementById('priceFilter').value;
+
+    let filtered=cars.filter(car=>{
+        return car.name.toLowerCase().includes(searchVal) &&
+               (brandVal===''||car.brand===brandVal) &&
+               (priceVal===''||car.price<=priceVal);
+    });
+
+    filtered.forEach(car=>{
+        const col=document.createElement('div');
+        col.className='col-md-4 mb-4';
+        col.innerHTML=`
+        <div class="card shadow-sm" onclick="showDetails(${car.id})">
+            <img src="${car.images[0]}" class="card-img-top" alt="${car.name}">
+            <div class="card-body">
+                <h5 class="card-title">${car.name}</h5>
+                <p class="card-text">Brand: ${car.brand} | $${car.price}/day</p>
+            </div>
+        </div>`;
+        container.appendChild(col);
+    });
+}
+
+// ===== POPULATE BRAND FILTER =====
+function populateBrands(){
+    const brands=[...new Set(cars.map(c=>c.brand))];
+    const select=document.getElementById('brandFilter');
+    brands.forEach(b=>{
+        const opt=document.createElement('option');
+        opt.value=b; opt.innerText=b;
+        select.appendChild(opt);
+    });
+}
+
+// ===== SHOW CAR DETAILS =====
+let currentCar=null;
+function showDetails(id){
+    currentCar=cars.find(c=>c.id===id);
+    document.getElementById('homePage').style.display='none';
+    document.getElementById('detailsPage').style.display='block';
+    document.getElementById('detailName').innerText=currentCar.name;
+
+    // Carousel
+    const carouselInner=document.getElementById('carouselInner');
+    carouselInner.innerHTML='';
+    currentCar.images.forEach((img,i)=>{
+        const div=document.createElement('div');
+        div.className=i===0?'carousel-item active':'carousel-item';
+        div.innerHTML=`<img src="${img}" class="d-block w-100">`;
+        carouselInner.appendChild(div);
+    });
+
+    // Specs
+    const specs=document.getElementById('specs');
+    specs.innerHTML='';
+    currentCar.specs.forEach(s=>{
+        const li=document.createElement('li'); li.innerText=s; specs.appendChild(li);
+    });
+
+    // Prices
+    document.getElementById('price1').innerText=currentCar.price;
+    document.getElementById('price3').innerText=currentCar.price*3;
+    document.getElementById('price7').innerText=currentCar.price*7;
+    document.getElementById('price30').innerText=currentCar.price*30;
+}
+
+// ===== RENT FORM SUBMIT =====
+document.getElementById('rentForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const rentals=JSON.parse(localStorage.getItem('rentals')||'[]');
+
+    const reader=new FileReader();
+    const fileInput=document.getElementById('clientPhoto');
+    reader.onload=function(){
+        const rental={
+            carId:currentCar.id,
+            carName:currentCar.name,
+            clientName:document.getElementById('clientName').value,
+            clientPhone:document.getElementById('clientPhone').value,
+            clientEmail:document.getElementById('clientEmail').value,
+            clientAddress:document.getElementById('clientAddress').value,
+            clientID:document.getElementById('clientID').value,
+            clientPhoto:reader.result,
+            clientNotes:document.getElementById('clientNotes').value,
+            totalPrice:currentCar.price
+        };
+        rentals.push(rental);
+        localStorage.setItem('rentals',JSON.stringify(rentals));
+        alert("Rental request submitted successfully!");
+        goHome();
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+});
+
+// ===== RENDER ADMIN TABLE =====
+function renderAdminTable(){
+    const rentals=JSON.parse(localStorage.getItem('rentals')||'[]');
+    const tbody=document.getElementById('adminTable');
+    tbody.innerHTML='';
+    let total=0;
+    rentals.forEach((r,i)=>{
+        total+=r.totalPrice;
+        const tr=document.createElement('tr');
+        tr.innerHTML=`
+            <td>${i+1}</td>
+            <td>${r.clientName}</td>
+            <td>${r.clientPhone}</td>
+            <td>${r.carName}</td>
+            <td>$${r.totalPrice}</td>
+            <td><img src="${r.clientPhoto}" alt="client" /></td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteRental(${i})">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+    });
+    document.getElementById('totalIncome').innerText=total;
+}
+
+function deleteRental(index){
+    let rentals=JSON.parse(localStorage.getItem('rentals')||'[]');
+    rentals.splice(index,1);
+    localStorage.setItem('rentals',JSON.stringify(rentals));
+    renderAdminTable();
+}
+
+// ===== SEARCH & FILTER =====
+document.getElementById('searchInput').addEventListener('input',renderCars);
+document.getElementById('brandFilter').addEventListener('change',renderCars);
+document.getElementById('priceFilter').addEventListener('change',renderCars);
+
+// ===== INITIALIZE =====
+populateBrands();
+renderCars();
+</script>
+</body>
+</html>
